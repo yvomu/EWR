@@ -1,0 +1,16 @@
+
+
+python -m src.pipelines.prepare_data  --out-dir artifacts/global/prepared   --test-ratio 0.2   --seed 42
+step3
+python -m src.models.markov.train   --artifacts_dir artifacts/global --experiment global
+python -m src.models.xgb.train   --artifacts_dir artifacts/global --experiment global
+Step4
+python -u src/ev/compute_ev.py --artifacts_dir artifacts/global --experiment global --phase late --feature_type action --candidate_mode observed
+
+Step5
+python src/ev/evaluate_ev.py  --artifacts_dir artifacts/global  --experiment global  --phase late  --feature_type action  --candidate_mode observed
+
+conda activate tb_ev
+streamlit run app.py
+
+global self_player opponent

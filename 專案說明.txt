@@ -1,0 +1,30 @@
+這個專案的目標是做一個桌球策略量化系統，資料集有標註的多場桌球比賽，數據有每一拍的資訊標註。
+方法是假設選手先打出a球，先用interpt markovm預測對手可能回球，再算如果用c再回擊的話贏球的機率是多少，以此相乘得出策略期望值
+有3層面
+1.只看策略，模型不給選手資訊(global)
+   markov 跟 scoring model都不給球員資訊(markov給用role)
+2.只給策略使用者的資訊(self_player)
+   markov 給用 role , scoring model 給 A_playerID
+3.只給對手資訊(opponent)
+   markov 給 B_playerID , scoring model 給 B_playerID
+
+
+每一個層面有3種策略
+1.發球策略(前1~3拍)
+2.接發球策略(前2~4拍)
+3.相持階段策略(最後拍 L4>L3>L2 與 L3>L2>L1)
+每一個層面的策略有2種組合
+1.球種 (把旋轉當context aggrate掉)
+2.球種+旋轉
+
+大致定義是：「給定策略 (A,C)，在未來對局中能帶來的期望勝率」(其中 A=(A_action, A_spin), C=(C_action, C_spin),context = (point（落點）、hand（持拍手）、strength（力道）))
+對應的數學形式是：EV(A,C)=∑P(B_action∣A)⋅P(win∣A,B_action,C)
+做法：
+1.先用 markov 給 (A, Acontext,B_player) 得到 P(B_action  ∣ A, Acontext,B_player)  (如果是global、self_player 把 next_player 從 context 拿掉)
+2.用 XGB 給 ( A,  Acontext, B_action, C) 得到 P(win∣ A, Acontext, B_action, C) 
+3.算每組的 EV(A, A_context, C) = ∑P(B_action ∣A, Acontext) ⋅P(win∣A, Acontext, B_action, C) 
+4.再用  A_context 在資料中的出現頻率做加權平均，得到 EV( A , C)
+
+   也就是先得到 EV(A, A_context, C)再用 A_context 在資料中的出現頻率做加權平均，得到 EV( A, C)。
+
+

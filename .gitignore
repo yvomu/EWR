@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Environments
+.venv/
+venv/
+env/
+
+# Secrets
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Generated artifacts
+artifacts/
+
+# Private/raw datasets
+data/
+
+# Separately managed repository
+tb-ev-dashboard/
+
+# OS / IDE
+.DS_Store
+.vscode/
+.idea/
